@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPI - Accoglienza ed Elenco Documenti</title>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: clamp(8px, 1.5vw, 18px);
+        }
+
+        .app-window {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 1460px;
+            border: 1px solid #a0a0a0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER UNIFICATO */
+        .header-box {
+            border-bottom: 1px solid #333333;
+            padding: clamp(10px, 1.8vh, 16px) clamp(14px, 2.5vw, 24px);
+            background-color: #ffffff;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-logo {
+            height: clamp(84px, 12vh, 120px);
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .header-title-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+        }
+
+        .header-box h1 {
+            color: #d32f2f;
+            font-size: clamp(17px, 2.2vw, 21px);
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            line-height: 1.25;
+        }
+
+        .header-pratica-meta {
+            font-size: clamp(14px, 1.8vw, 16px);
+            font-weight: 700;
+            color: #222222;
+            line-height: 1.3;
+        }
+
+        .header-sottotitolo {
+            font-size: clamp(11.5px, 1.4vw, 12.5px);
+            font-style: italic;
+            font-weight: 400;
+            color: #555555;
+            line-height: 1.3;
+            display: none;
+        }
+
+        .header-spacer {
+            width: 1px;
+        }
+
+        /* MESSAGGI DI SISTEMA GLOBALI */
+        .alert-box {
+            display: none;
+            margin: 10px 18px 0 18px;
+            padding: 9px 12px;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        .error-box {
+            background-color: #fdecea;
+            border-color: #f5c2c7;
+            color: #842029;
+        }
+
+        .info-box {
+            background-color: #e8f4fd;
+            border-color: #b6daff;
+            color: #084298;
+        }
+
+        /* CONTENITORE PRINCIPALE A DUE COLONNE */
+        .split-container {
+            display: grid;
+            grid-template-columns: minmax(360px, 44%) minmax(420px, 56%);
+            align-items: stretch;
+            min-height: calc(100dvh - 175px);
+        }
+
+        /* COLONNA SINISTRA (DATI RICHIEDENTE E PRATICA) */
+        .left-pane {
+            background-color: #fafafa;
+            border-right: 1px solid #bdbdbd;
+            padding: clamp(14px, 2vh, 22px) clamp(14px, 2.2vw, 24px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pane-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #222222;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #d5d5d5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-group {
+            margin-bottom: clamp(10px, 1.6vh, 14px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: clamp(13.5px, 1.5vw, 14.5px);
+            font-weight: 700;
+            color: #2b2b2b;
+            margin-bottom: 4px;
+        }
+
+        label.required {
+            color: #c62828;
+        }
+
+        input[type="text"],
+        input[type="tel"] {
+            width: 100%;
+            min-height: 34px;
+            height: 36px;
+            padding: 4px 8px;
+            font-size: 14.5px;
+            color: #111111;
+            background-color: #ffffff;
+            border-top: 1px solid #8e8e8e;
+            border-left: 1px solid #8e8e8e;
+            border-right: 1px solid #dcdcdc;
+            border-bottom: 1px solid #dcdcdc;
+            outline: none;
+        }
+
+        input[type="text"].uppercase-input,
+        input[type="tel"].uppercase-input {
+            text-transform: uppercase;
+        }
+
+        input[type="text"]:focus,
+        input[type="tel"]:focus {
+            border: 1px solid #0078d7;
+        }
+
+        select {
+            width: 100%;
+            min-height: 36px;
+            height: 38px;
+            padding: 3px 8px;
+            font-size: 14.5px;
+            color: #111111;
+            background-color: #ffffff;
+            border: 1px solid #7a7a7a;
+            outline: none;
+            cursor: pointer;
+        }
+
+        select:focus {
+            border-color: #0078d7;
+        }
+
+        .pratica-info {
+            margin-top: 10px;
+            padding: 9px 11px;
+            background-color: #ffffff;
+            border: 1px solid #dcdcdc;
+            border-left: 3px solid #7a7a7a;
+            font-size: 13px;
+            color: #333333;
+            line-height: 1.4;
+            display: none;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .pratica-info .label-campo {
+            font-weight: 700;
+            font-style: normal;
+            color: #222222;
+            margin-right: 6px;
+        }
+
+        .pratica-info .sottotitolo {
+            font-style: italic;
+            color: #444444;
+            margin-bottom: 6px;
+        }
+
+        .pratica-info .nota {
+            white-space: pre-line;
+            color: #222222;
+        }
+
+        .left-button-row {
+            margin-top: auto;
+            padding-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* COLONNA DESTRA (ELENCO DOCUMENTI E CONDIZIONI) */
+        .right-pane {
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toolbar-moduli {
+            padding: 12px clamp(14px, 2.2vw, 24px);
+            background-color: #f5f5f5;
+            border-bottom: 1px solid #dcdcdc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-3d {
+            min-height: 36px;
+            padding: 6px 14px;
+            font-size: 13.5px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-top: 1px solid rgba(255, 255, 255, 0.6);
+            border-left: 1px solid rgba(255, 255, 255, 0.6);
+            border-right: 2px solid #555555;
+            border-bottom: 2px solid #555555;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-3d:active {
+            transform: translate(1px, 1px);
+        }
+
+        .btn-3d:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-grigio {
+            background-color: #e0e0e0;
+            color: #222222;
+        }
+
+        .btn-grigio:hover:not(:disabled) {
+            background-color: #d5d5d5;
+        }
+
+        .btn-verde {
+            background-color: #28a745;
+            color: #ffffff;
+        }
+
+        .btn-verde:hover:not(:disabled) {
+            background-color: #218838;
+        }
+
+        .btn-blu {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+
+        .btn-blu:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+        .btn-azzurro {
+            background-color: #17a2b8;
+            color: #ffffff;
+        }
+
+        .btn-azzurro:hover:not(:disabled) {
+            background-color: #138496;
+        }
+
+        .content-body {
+            padding: clamp(14px, 2vh, 20px) clamp(14px, 2.2vw, 24px);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1 1 auto;
+        }
+
+        .modulo-card {
+            border: 1px solid #888888;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .modulo-card.obbligatorio {
+            background-color: #e8f5e9;
+        }
+
+        .modulo-card.facoltativo {
+            background-color: #e3f2fd;
+        }
+
+        .modulo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modulo-stato {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .pallino-lampeggio {
+            font-size: 14px;
+            line-height: 1;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+            padding: 2px 7px;
+            border-radius: 2px;
+        }
+
+        .badge.obbligatorio {
+            background-color: #d32f2f;
+        }
+
+        .badge.facoltativo {
+            background-color: #757575;
+        }
+
+        .modulo-titolo {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #222222;
+            line-height: 1.35;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #222222;
+            line-height: 1.35;
+            white-space: pre-line;
+        }
+
+        .check-row input[type="checkbox"] {
+            margin-top: 2px;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .sub-testo {
+            font-size: 13.5px;
+            color: #333333;
+            line-height: 1.35;
+            white-space: pre-line;
+        }
+
+        .allegati-box {
+            margin: 0 clamp(14px, 2.2vw, 24px) 22px clamp(14px, 2.2vw, 24px);
+            padding: 12px 14px;
+            background-color: #f8f9fa;
+            border: 1px solid #bcbcbc;
+            display: none;
+        }
+
+        .allegati-box h3 {
+            font-size: 14px;
+            color: #222222;
+            margin-bottom: 8px;
+        }
+
+        .allegato-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 10px;
+            background-color: #ffffff;
+            border: 1px solid #dddddd;
+            margin-bottom: 6px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .allegato-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ADATTAMENTO SCHERMI PICCOLI / TABLET VERTICALI */
+        @media (max-width: 920px) {
+            .split-container {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .left-pane {
+                border-right: none;
+                border-bottom: 2px solid #bdbdbd;
+            }
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 6px;
+            }
+
+            .header-box {
+                grid-template-columns: auto 1fr;
+            }
+
+            .header-logo {
+                height: 76px;
+                max-width: 155px;
+            }
+
+            .header-spacer {
+                display: none;
+            }
+
+            .toolbar-group,
+            .left-button-row {
+                width: 100%;
+            }
+
+            .toolbar-group .btn-3d,
+            .left-button-row .btn-3d {
+                flex: 1 1 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-window">
+        <!-- HEADER UNICO -->
+        <div class="header-box">
+            <img id="logoSpi" src="Immagini/Logo_Default.jpg" alt="Logo SPI" class="header-logo">
+            <div class="header-title-block">
+                <h1>Accoglienza - Selezione Pratica ed Elenco Documenti</h1>
+                <div id="headerPraticaMeta" class="header-pratica-meta"></div>
+                <div id="headerSottotitolo" class="header-sottotitolo"></div>
+            </div>
+            <div class="header-spacer"></div>
+        </div>
+
+        <!-- AVVISI GLOBALI -->
+        <div id="errorBox" class="alert-box error-box"></div>
+        <div id="infoBox" class="alert-box info-box"></div>
+
+        <!-- AREA PRINCIPALE DIVISA IN DUE COLONNE -->
+        <div class="split-container">
+
+            <!-- COLONNA SINISTRA: DATI RICHIEDENTE E SELEZIONE PRATICA -->
+            <div class="left-pane">
+                <div class="pane-title">
+                    <span>1. Dati Richiedente e Pratica</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="richiedente">Cognome e Nome Richiedente:</label>
+                    <input type="text" id="richiedente" name="richiedente" class="uppercase-input" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="telefono">Recapito telefonico:</label>
+                    <input type="tel" id="telefono" name="telefono" class="uppercase-input" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="prenotazione">Data e Ora Prenotazione (max 100 caratteri):</label>
+                    <input type="text" id="prenotazione" name="prenotazione" class="uppercase-input" maxlength="100" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="tipoPratica" class="required">Tipo Pratica *:</label>
+                    <select id="tipoPratica" name="tipoPratica" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="pratica" class="required">Pratica *:</label>
+                    <select id="pratica" name="pratica" required></select>
+
+                    <div id="praticaInfo" class="pratica-info">
+                        <div id="rigaSottotitolo" class="sottotitolo">
+                            <span class="label-campo">Sottotitolo:</span>
+                            <span id="praticaSottotitolo"></span>
+                        </div>
+                        <div id="rigaNota" class="nota">
+                            <span class="label-campo">Nota:</span>
+                            <span id="praticaNota"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="left-button-row">
+                    <button type="button" id="btnRicarica" class="btn-3d btn-grigio">🔄 Ricarica dati</button>
+                    <button type="button" id="btnPulisci" class="btn-3d btn-grigio">🧹 Pulisci campi</button>
+                </div>
+            </div>
+
+            <!-- COLONNA DESTRA: CONDIZIONI, MODULI E DOCUMENTI ASSOCIATI -->
+            <div class="right-pane">
+                <div class="toolbar-moduli">
+                    <div class="toolbar-group">
+                        <button type="button" id="btnSelezionaTutto" class="btn-3d btn-verde">✅ Seleziona tutto</button>
+                        <button type="button" id="btnResetSelezione" class="btn-3d btn-grigio">↩️ Reset seleziona</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button type="button" id="btnStampaPdf" class="btn-3d btn-blu">🖨️ Scheda Richiedente</button>
+                    </div>
+                </div>
+
+                <div id="areaDocumenti" class="content-body">
+                    Caricamento moduli e documenti...
+                </div>
+
+                <div id="allegatiBox" class="allegati-box">
+                    <h3>Documenti allegati per la pratica</h3>
+                    <div id="listaAllegati"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const PATH_TIPO_PRATICHE = "./Data/TIPO_PRATICHE.txt";
+        const PATH_PRATICHE = "./Data/PRATICHE.txt";
+        const PATH_MODULI = "./Data/MODULI.txt";
+        const PATH_SUB_MODULI = "./Data/SUB_MODULI.txt";
+        const PATH_DOCUMENTI = "./Data/DOCUMENTI.txt";
+        const LOGO_DEFAULT_PATH = "./Immagini/Logo_Default.jpg";
+
+        let tipiPraticaList = [];
+        let praticheList = [];
+        let righeModuliAll = [];
+        let righeSubAll = [];
+        let righeDocAll = [];
+
+        let praticaAttiva = null;
+        let moduliList = [];
+        let allegatiList = [];
+        let logoAttivoPath = LOGO_DEFAULT_PATH;
+        const flashTimers = new Map();
+
+        // Riferimenti DOM Header e Avvisi
+        const logoSpiImg = document.getElementById("logoSpi");
+        const headerPraticaMeta = document.getElementById("headerPraticaMeta");
+        const headerSottotitolo = document.getElementById("headerSottotitolo");
+        const errorBox = document.getElementById("errorBox");
+        const infoBox = document.getElementById("infoBox");
+
+        // Riferimenti DOM Colonna Sinistra
+        const inputRichiedente = document.getElementById("richiedente");
+        const inputTelefono = document.getElementById("telefono");
+        const inputPrenotazione = document.getElementById("prenotazione");
+        const selectTipoPratica = document.getElementById("tipoPratica");
+        const selectPratica = document.getElementById("pratica");
+        const praticaInfo = document.getElementById("praticaInfo");
+        const rigaSottotitolo = document.getElementById("rigaSottotitolo");
+        const rigaNota = document.getElementById("rigaNota");
+        const praticaSottotitolo = document.getElementById("praticaSottotitolo");
+        const praticaNota = document.getElementById("praticaNota");
+        const btnRicarica = document.getElementById("btnRicarica");
+        const btnPulisci = document.getElementById("btnPulisci");
+
+        // Riferimenti DOM Colonna Destra
+        const areaDocumenti = document.getElementById("areaDocumenti");
+        const allegatiBox = document.getElementById("allegatiBox");
+        const listaAllegati = document.getElementById("listaAllegati");
+
+        function confrontaTestoAlfabetico(a, b) {
+            return (a || "").trim().localeCompare((b || "").trim(), "it", { sensitivity: "base" });
+        }
+
+        function abilitaMaiuscoloSuDigitazione(inputEl) {
+            inputEl.addEventListener("input", () => {
+                const start = inputEl.selectionStart;
+                const end = inputEl.selectionEnd;
+                const upper = inputEl.value.toUpperCase();
+                if (inputEl.value !== upper) {
+                    inputEl.value = upper;
+                    if (typeof start === "number" && typeof end === "number") {
+                        inputEl.setSelectionRange(start, end);
+                    }
+                }
+            });
+        }
+
+        [inputRichiedente, inputTelefono, inputPrenotazione].forEach(abilitaMaiuscoloSuDigitazione);
+
+        function risolviPathLogoDaParametro() {
+            const params = new URLSearchParams(window.location.search);
+            const rawParam = (
+                params.get("logo") ??
+                params.get("valore") ??
+                params.get("id") ??
+                ""
+            ).trim();
+
+            if (!rawParam) {
+                return LOGO_DEFAULT_PATH;
+            }
+
+            if (/^\d+$/.test(rawParam)) {
+                const num = parseInt(rawParam, 10);
+                const suffisso = num < 100 ? String(num).padStart(2, "0") : String(num);
+                return `./Immagini/Logo_${suffisso}.jpg`;
+            }
+
+            const nomePulito = rawParam.replace(/^Logo_/i, "").replace(/\.jpg$/i, "");
+            if (/^\d+$/.test(nomePulito)) {
+                const num = parseInt(nomePulito, 10);
+                const suffisso = num < 100 ? String(num).padStart(2, "0") : String(num);
+                return `./Immagini/Logo_${suffisso}.jpg`;
+            }
+
+            return LOGO_DEFAULT_PATH;
+        }
+
+        function inizializzaLogo() {
+            const targetPath = risolviPathLogoDaParametro();
+            logoAttivoPath = targetPath;
+
+            logoSpiImg.onerror = () => {
+                if (logoSpiImg.getAttribute("src") !== LOGO_DEFAULT_PATH) {
+                    logoAttivoPath = LOGO_DEFAULT_PATH;
+                    logoSpiImg.src = LOGO_DEFAULT_PATH;
+                } else {
+                    logoSpiImg.style.display = "none";
+                }
+            };
+
+            logoSpiImg.onload = () => {
+                logoSpiImg.style.display = "block";
+                logoAttivoPath = logoSpiImg.getAttribute("src") || LOGO_DEFAULT_PATH;
+            };
+
+            logoSpiImg.src = targetPath;
+        }
+
+        function mostraErrore(msg) {
+            infoBox.style.display = "none";
+            errorBox.textContent = msg;
+            errorBox.style.display = "block";
+        }
+
+        function mostraInfo(msg) {
+            errorBox.style.display = "none";
+            infoBox.textContent = msg;
+            infoBox.style.display = "block";
+        }
+
+        function nascondiAvvisi() {
+            errorBox.textContent = "";
+            errorBox.style.display = "none";
+            infoBox.textContent = "";
+            infoBox.style.display = "none";
+        }
+
+        function applicaEscapeTesto(testo) {
+            if (!testo || !testo.includes("\\")) return testo || "";
+            return testo
+                .replace(/\\r\\n/g, "\n")
+                .replace(/\\n/g, "\n")
+                .replace(/\\r/g, "\r")
+                .replace(/\\t/g, "\t")
+                .replace(/\\\\/g, "\\");
+        }
+
+        function normalizzaCodModulo(cod) {
+            const p = (cod || "").trim();
+            return /^\d+$/.test(p) ? p.padStart(5, "0") : p;
+        }
+
+        function parsePipeFile(rawText, filtraVisibile = false) {
+            const lines = rawText
+                .replace(/^\uFEFF/, "")
+                .replace(/\r\n/g, "\n")
+                .replace(/\r/g, "\n")
+                .split("\n")
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            if (lines.length < 2) return [];
+
+            const headers = lines[0].split("|").map(h => h.trim());
+            const rows = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const parts = lines[i].split("|");
+                const record = {};
+
+                headers.forEach((colName, idx) => {
+                    record[colName] = (parts[idx] ?? "").trim();
+                });
+
+                if (Object.prototype.hasOwnProperty.call(record, "TAPPO") && record.TAPPO !== "[FINERIGA]") {
+                    continue;
+                }
+
+                if (filtraVisibile && Object.prototype.hasOwnProperty.call(record, "VISIBILE") && record.VISIBILE.toUpperCase() !== "S") {
+                    continue;
+                }
+
+                rows.push(record);
+            }
+
+            return rows;
+        }
+
+        /* GESTIONE COLONNA SINISTRA */
+        function popolaTipoPratica(tipoPreferito = "", codicePraticaPreferito = "") {
+            selectTipoPratica.innerHTML = "";
+
+            const tipiOrdinati = [...tipiPraticaList].sort((a, b) =>
+                confrontaTestoAlfabetico(a.TIPO_PRATICA, b.TIPO_PRATICA)
+            );
+
+            tipiOrdinati.forEach(item => {
+                const option = document.createElement("option");
+                option.value = item.TIPO_PRATICA;
+                option.textContent = item.TIPO_PRATICA;
+                selectTipoPratica.appendChild(option);
+            });
+
+            if (tipoPreferito && tipiOrdinati.some(t => t.TIPO_PRATICA === tipoPreferito)) {
+                selectTipoPratica.value = tipoPreferito;
+            }
+
+            popolaPraticheFiltrate(codicePraticaPreferito);
+        }
+
+        function popolaPraticheFiltrate(codicePreferito = "") {
+            const tipoSelezionato = selectTipoPratica.value;
+            const filtrate = praticheList
+                .filter(p => p.TIPO_PRATICA === tipoSelezionato)
+                .sort((a, b) => confrontaTestoAlfabetico(a.TITOLO_PRATICA, b.TITOLO_PRATICA));
+
+            selectPratica.innerHTML = "";
+
+            if (filtrate.length === 0) {
+                const option = document.createElement("option");
+                option.value = "";
+                option.textContent = "-- Nessuna pratica disponibile --";
+                selectPratica.appendChild(option);
+                selezionaPraticaCorrente(null);
+                return;
+            }
+
+            filtrate.forEach(pratica => {
+                const option = document.createElement("option");
+                option.value = pratica.CODICE_PRATICA;
+                option.textContent = pratica.TITOLO_PRATICA;
+                selectPratica.appendChild(option);
+            });
+
+            const praticaTrovata = codicePreferito
+                ? filtrate.find(p => p.CODICE_PRATICA === codicePreferito) || filtrate[0]
+                : filtrate[0];
+
+            selectPratica.value = praticaTrovata.CODICE_PRATICA;
+            selezionaPraticaCorrente(praticaTrovata);
+        }
+
+        function selezionaPraticaCorrente(pratica) {
+            nascondiAvvisi();
+            praticaAttiva = pratica;
+
+            if (!pratica) {
+                praticaInfo.style.display = "none";
+                praticaSottotitolo.textContent = "";
+                praticaNota.textContent = "";
+                headerPraticaMeta.textContent = "";
+                headerSottotitolo.textContent = "";
+                headerSottotitolo.style.display = "none";
+                moduliList = [];
+                allegatiList = [];
+                renderModuli();
+                renderAllegati();
+                return;
+            }
+
+            const titoloPratica = (pratica.TITOLO_PRATICA || "").trim();
+            const sottotitolo = applicaEscapeTesto((pratica.SOTTOTITOLO_PRATICA || "").trim());
+            const nota = applicaEscapeTesto((pratica.NOTA_PRATICA || "").trim());
+
+            // Aggiorna intestazione principale
+            headerPraticaMeta.textContent = titoloPratica ? `Pratica: ${titoloPratica}` : "";
+            if (sottotitolo) {
+                headerSottotitolo.textContent = sottotitolo;
+                headerSottotitolo.style.display = "block";
+            } else {
+                headerSottotitolo.textContent = "";
+                headerSottotitolo.style.display = "none";
+            }
+
+            // Aggiorna box dettagli a sinistra
+            if (!sottotitolo && !nota) {
+                praticaInfo.style.display = "none";
+            } else {
+                praticaSottotitolo.textContent = sottotitolo;
+                rigaSottotitolo.style.display = sottotitolo ? "block" : "none";
+                praticaNota.textContent = nota;
+                rigaNota.style.display = nota ? "block" : "none";
+                praticaInfo.style.display = "block";
+            }
+
+            // Aggiorna pannello destro con i moduli e allegati della pratica selezionata
+            aggiornaPannelloDocumenti(pratica.CODICE_PRATICA);
+        }
+
+        /* GESTIONE COLONNA DESTRA */
+        function aggiornaPannelloDocumenti(codicePraticaRaw) {
+            const codicePratica = (codicePraticaRaw || "").trim();
+
+            const subPerModulo = new Map();
+            righeSubAll
+                .filter(r => (r.CODICE_PRATICA || "").trim() === codicePratica)
+                .forEach(r => {
+                    const codModNorm = normalizzaCodModulo(r.CODICE_MODULO);
+                    const codSubNorm = normalizzaCodModulo(r.CODICE_SUB_MODULO);
+                    const rientroNum = /^\d+$/.test((r.RIENTRO || "").trim()) ? parseInt(r.RIENTRO.trim(), 10) : 0;
+                    if (!subPerModulo.has(codModNorm)) subPerModulo.set(codModNorm, []);
+                    subPerModulo.get(codModNorm).push({
+                        codSub: codSubNorm,
+                        descSub: applicaEscapeTesto(r.DESCRIZIONE_SUB_MODULO || ""),
+                        rientro: rientroNum
+                    });
+                });
+
+            subPerModulo.forEach(lista => {
+                lista.sort((a, b) => {
+                    if (/^\d+$/.test(a.codSub) && /^\d+$/.test(b.codSub)) {
+                        return parseInt(a.codSub, 10) - parseInt(b.codSub, 10);
+                    }
+                    return a.codSub.localeCompare(b.codSub);
+                });
+            });
+
+            moduliList = righeModuliAll
+                .filter(r => {
+                    const fam = (r.TIPO_FAMIGLIA || "").trim().toUpperCase();
+                    return (r.CODICE_PRATICA || "").trim() === codicePratica && ["SI", "MP", "MT"].includes(fam);
+                })
+                .map(r => {
+                    const codPos = (r.CODICE_POSIZIONE || "").trim();
+                    const codMod = normalizzaCodModulo(r.CODICE_MODULO);
+                    const tipoFam = (r.TIPO_FAMIGLIA || "").trim().toUpperCase();
+                    const obbligatorio = (r.OBBLIGATORIO || "").trim().toUpperCase();
+                    const rientro = /^\d+$/.test((r.RIENTRO || "").trim()) ? parseInt(r.RIENTRO.trim(), 10) : 0;
+                    const subList = ["MP", "MT"].includes(tipoFam) ? (subPerModulo.get(codMod) || []) : [];
+
+                    return {
+                        codPos,
+                        codMod,
+                        tipoFam,
+                        descrizione: applicaEscapeTesto(r.DESCRIZIONE_MODULO || ""),
+                        obbligatorio,
+                        rientro,
+                        subModuli: subList,
+                        checkbox: null,
+                        subCheckboxes: []
+                    };
+                })
+                .sort((a, b) => {
+                    if (/^\d+$/.test(a.codPos) && /^\d+$/.test(b.codPos)) {
+                        return parseInt(a.codPos, 10) - parseInt(b.codPos, 10);
+                    }
+                    return a.codPos.localeCompare(b.codPos);
+                });
+
+            allegatiList = righeDocAll
+                .filter(r => (r.CODICE_PRATICA || "").trim() === codicePratica)
+                .map(r => ({
+                    descrizione: applicaEscapeTesto(r.DESCRIZIONE_DOCUMENTO || ""),
+                    path: (r.PATH_DOCUMENTO || "").trim()
+                }));
+
+            renderModuli();
+            renderAllegati();
+        }
+
+        function fermaLampeggio(modId) {
+            if (flashTimers.has(modId)) {
+                clearInterval(flashTimers.get(modId));
+                flashTimers.delete(modId);
+            }
+            const lbl = document.getElementById(`pallino_${modId}`);
+            if (lbl) lbl.textContent = "";
+        }
+
+        function fermaTuttiLampeggi() {
+            Array.from(flashTimers.keys()).forEach(id => fermaLampeggio(id));
+        }
+
+        function avviaLampeggio(modId) {
+            fermaLampeggio(modId);
+            const lbl = document.getElementById(`pallino_${modId}`);
+            if (!lbl) return;
+
+            let on = true;
+            lbl.textContent = "🔴";
+            const timer = setInterval(() => {
+                on = !on;
+                lbl.textContent = on ? "🔴" : "⚪";
+            }, 400);
+            flashTimers.set(modId, timer);
+        }
+
+        function renderAllegati() {
+            listaAllegati.innerHTML = "";
+            if (!allegatiList.length) {
+                allegatiBox.style.display = "none";
+                return;
+            }
+
+            allegatiBox.style.display = "block";
+            allegatiList.forEach(doc => {
+                const row = document.createElement("div");
+                row.className = "allegato-item";
+
+                const span = document.createElement("span");
+                span.textContent = `• ${doc.descrizione}`;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn-3d btn-azzurro";
+                btn.textContent = "🖨️ Apri";
+                btn.addEventListener("click", () => {
+                    const cleanPath = (doc.path || "").replace(/^\.[\\/]+/, "").replace(/\\/g, "/");
+                    window.open(cleanPath, "_blank");
+                });
+
+                row.appendChild(span);
+                row.appendChild(btn);
+                listaAllegati.appendChild(row);
+            });
+        }
+
+        function renderModuli() {
+            fermaTuttiLampeggi();
+            areaDocumenti.innerHTML = "";
+
+            if (!moduliList.length) {
+                areaDocumenti.textContent = "Nessun modulo o condizione trovata per questa pratica.";
+                return;
+            }
+
+            moduliList.forEach((mod, idx) => {
+                const modId = `mod_${idx}`;
+                mod.id = modId;
+                const isObbligatorio = mod.obbligatorio === "S";
+
+                const card = document.createElement("div");
+                card.className = `modulo-card ${isObbligatorio ? "obbligatorio" : "facoltativo"}`;
+
+                const header = document.createElement("div");
+                header.className = "modulo-header";
+
+                const statoBox = document.createElement("div");
+                statoBox.className = "modulo-stato";
+
+                const pallino = document.createElement("span");
+                pallino.id = `pallino_${modId}`;
+                pallino.className = "pallino-lampeggio";
+
+                const badge = document.createElement("span");
+                badge.className = `badge ${isObbligatorio ? "obbligatorio" : "facoltativo"}`;
+                badge.textContent = isObbligatorio ? "OBBLIGATORIO" : "FACOLTATIVO";
+
+                statoBox.appendChild(pallino);
+                statoBox.appendChild(badge);
+                header.appendChild(statoBox);
+                card.appendChild(header);
+
+                const pxRientro = (mod.rientro || 0) * 12;
+
+                if (mod.tipoFam === "SI") {
+                    const label = document.createElement("label");
+                    label.className = "check-row";
+                    label.style.marginLeft = `${pxRientro}px`;
+
+                    const cb = document.createElement("input");
+                    cb.type = "checkbox";
+                    cb.checked = isObbligatorio;
+                    cb.addEventListener("change", () => {
+                        if (isObbligatorio) cb.checked = true;
+                    });
+                    mod.checkbox = cb;
+
+                    const txt = document.createElement("span");
+                    txt.textContent = mod.descrizione;
+
+                    label.appendChild(cb);
+                    label.appendChild(txt);
+                    card.appendChild(label);
+                } else if (mod.tipoFam === "MP") {
+                    const titolo = document.createElement("div");
+                    titolo.className = "modulo-titolo";
+                    titolo.style.marginLeft = `${pxRientro}px`;
+                    titolo.textContent = mod.descrizione;
+                    card.appendChild(titolo);
+
+                    mod.subCheckboxes = [];
+                    mod.subModuli.forEach(sub => {
+                        const subLabel = document.createElement("label");
+                        subLabel.className = "check-row";
+                        subLabel.style.marginLeft = `${(sub.rientro || 0) * 12}px`;
+
+                        const subCb = document.createElement("input");
+                        subCb.type = "checkbox";
+                        subCb.checked = false;
+                        subCb.addEventListener("change", () => {
+                            const almenoUno = mod.subCheckboxes.some(item => item.checkbox.checked);
+                            if (almenoUno) fermaLampeggio(modId);
+                        });
+
+                        const subTxt = document.createElement("span");
+                        subTxt.textContent = sub.descSub;
+
+                        subLabel.appendChild(subCb);
+                        subLabel.appendChild(subTxt);
+                        card.appendChild(subLabel);
+
+                        mod.subCheckboxes.push({ sub, checkbox: subCb });
+                    });
+                } else if (mod.tipoFam === "MT") {
+                    const label = document.createElement("label");
+                    label.className = "check-row modulo-titolo";
+                    label.style.marginLeft = `${pxRientro}px`;
+
+                    const cb = document.createElement("input");
+                    cb.type = "checkbox";
+                    cb.checked = isObbligatorio;
+                    cb.addEventListener("change", () => {
+                        if (isObbligatorio) cb.checked = true;
+                    });
+                    mod.checkbox = cb;
+
+                    const txt = document.createElement("span");
+                    txt.textContent = mod.descrizione;
+
+                    label.appendChild(cb);
+                    label.appendChild(txt);
+                    card.appendChild(label);
+
+                    mod.subModuli.forEach(sub => {
+                        const subDiv = document.createElement("div");
+                        subDiv.className = "sub-testo";
+                        subDiv.style.marginLeft = `${(sub.rientro || 0) * 12}px`;
+                        subDiv.textContent = sub.descSub;
+                        card.appendChild(subDiv);
+                    });
+                }
+
+                areaDocumenti.appendChild(card);
+            });
+        }
+
+        /* CARICAMENTO UNIFICATO DI TUTTI I FILE TXT */
+        async function caricaTuttiIDati({ mantieniSelezione = false, notificaRicarica = false } = {}) {
+            nascondiAvvisi();
+            btnRicarica.disabled = true;
+
+            const tipoAttuale = mantieniSelezione ? selectTipoPratica.value : "";
+            const codiceAttuale = mantieniSelezione ? selectPratica.value : "";
+
+            try {
+                const [resTipi, resPratiche, resModuli, resSub, resDoc] = await Promise.all([
+                    fetch(PATH_TIPO_PRATICHE, { cache: "no-store" }),
+                    fetch(PATH_PRATICHE, { cache: "no-store" }),
+                    fetch(PATH_MODULI, { cache: "no-store" }),
+                    fetch(PATH_SUB_MODULI, { cache: "no-store" }),
+                    fetch(PATH_DOCUMENTI, { cache: "no-store" })
+                ]);
+
+                if (!resTipi.ok || !resPratiche.ok || !resModuli.ok || !resSub.ok || !resDoc.ok) {
+                    throw new Error(
+                        `Errore lettura file (${resTipi.status} / ${resPratiche.status} / ${resModuli.status} / ${resSub.status} / ${resDoc.status})`
+                    );
+                }
+
+                const [txtTipi, txtPratiche, txtModuli, txtSub, txtDoc] = await Promise.all([
+                    resTipi.text(),
+                    resPratiche.text(),
+                    resModuli.text(),
+                    resSub.text(),
+                    resDoc.text()
+                ]);
+
+                tipiPraticaList = parsePipeFile(txtTipi, true);
+                praticheList = parsePipeFile(txtPratiche, true);
+                righeModuliAll = parsePipeFile(txtModuli, false);
+                righeSubAll = parsePipeFile(txtSub, false);
+                righeDocAll = parsePipeFile(txtDoc, false);
+
+                popolaTipoPratica(tipoAttuale, codiceAttuale);
+
+                if (notificaRicarica) {
+                    mostraInfo("Tutti i file di configurazione (Pratiche, Moduli, Sub-moduli e Documenti) sono stati ricaricati.");
+                }
+            } catch (err) {
+                console.error("Dettaglio errore caricamento:", err);
+                const isFileProtocol = window.location.protocol === "file:";
+                mostraErrore(
+                    (isFileProtocol
+                        ? "Stai aprendo la pagina tramite file://. Avviala da un server web (es. Codeberg/GitHub Pages o server locale). "
+                        : "") +
+                    "Errore nel caricamento dei file dalla cartella Data/ (TIPO_PRATICHE.txt, PRATICHE.txt, MODULI.txt, SUB_MODULI.txt, DOCUMENTI.txt)."
+                );
+                areaDocumenti.textContent = "Impossibile caricare l'elenco documenti.";
+            } finally {
+                btnRicarica.disabled = false;
+            }
+        }
+
+        /* FUNZIONI TOOLBAR E STAMPA PDF */
+        function selezionaTutto() {
+            nascondiAvvisi();
+            moduliList.forEach(mod => {
+                const isObbligatorio = mod.obbligatorio === "S";
+                if ((mod.tipoFam === "SI" || mod.tipoFam === "MT") && !isObbligatorio && mod.checkbox) {
+                    mod.checkbox.checked = true;
+                } else if (mod.tipoFam === "MP") {
+                    mod.subCheckboxes.forEach(item => {
+                        item.checkbox.checked = true;
+                    });
+                    if (mod.subCheckboxes.length > 0) {
+                        fermaLampeggio(mod.id);
+                    }
+                }
+            });
+        }
+
+        function resetSelezione() {
+            nascondiAvvisi();
+            moduliList.forEach(mod => {
+                const isObbligatorio = mod.obbligatorio === "S";
+                if ((mod.tipoFam === "SI" || mod.tipoFam === "MT") && mod.checkbox) {
+                    mod.checkbox.checked = isObbligatorio;
+                } else if (mod.tipoFam === "MP") {
+                    mod.subCheckboxes.forEach(item => {
+                        item.checkbox.checked = false;
+                    });
+                    fermaLampeggio(mod.id);
+                }
+            });
+        }
+
+        function pulisciCampiRichiedente() {
+            inputRichiedente.value = "";
+            inputTelefono.value = "";
+            inputPrenotazione.value = "";
+            resetSelezione();
+            inputRichiedente.focus();
+        }
+
+        function validaSelezioni() {
+            fermaTuttiLampeggi();
+            nascondiAvvisi();
+            let errori = 0;
+
+            moduliList.forEach(mod => {
+                if (mod.tipoFam === "MP" && mod.obbligatorio === "S") {
+                    const almenoUno = mod.subCheckboxes.some(item => item.checkbox.checked);
+                    if (!almenoUno) {
+                        errori++;
+                        avviaLampeggio(mod.id);
+                    }
+                }
+            });
+
+            if (errori > 0) {
+                mostraErrore(
+                    "Per i moduli di tipo MP obbligatori evidenziati con il pallino lampeggiante è necessario selezionare almeno un sub-modulo."
+                );
+                return false;
+            }
+            return true;
+        }
+
+        function caricaImmagineDataUrl(url) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement("canvas");
+                        canvas.width = img.naturalWidth || img.width;
+                        canvas.height = img.naturalHeight || img.height;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0);
+                        const ratio = canvas.width && canvas.height ? canvas.width / canvas.height : 1;
+                        resolve({ dataUrl: canvas.toDataURL("image/jpeg", 0.92), ratio });
+                    } catch (e) {
+                        resolve(null);
+                    }
+                };
+                img.onerror = () => resolve(null);
+                img.src = url;
+            });
+        }
+
+        async function generaPdfSchedaRichiedente() {
+            if (!praticaAttiva) {
+                mostraErrore("Seleziona una pratica valida a sinistra prima di generare il PDF.");
+                return;
+            }
+            if (!validaSelezioni()) return;
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                mostraErrore("Libreria jsPDF non disponibile.");
+                return;
+            }
+
+            const vociSelezionate = [];
+            moduliList.forEach(mod => {
+                if (mod.tipoFam === "SI") {
+                    if (mod.checkbox && mod.checkbox.checked) {
+                        vociSelezionate.push({ desc: mod.descrizione, subs: [] });
+                    }
+                } else if (mod.tipoFam === "MP") {
+                    const subsSel = mod.subCheckboxes
+                        .filter(item => item.checkbox.checked)
+                        .map(item => item.sub.descSub);
+                    if (subsSel.length > 0) {
+                        vociSelezionate.push({ desc: mod.descrizione, subs: subsSel });
+                    }
+                } else if (mod.tipoFam === "MT") {
+                    if (mod.checkbox && mod.checkbox.checked) {
+                        vociSelezionate.push({
+                            desc: mod.descrizione,
+                            subs: mod.subModuli.map(sub => sub.descSub)
+                        });
+                    }
+                }
+            });
+
+            if (vociSelezionate.length === 0) {
+                mostraErrore("Nessun documento o modulo selezionato da includere nel PDF.");
+                return;
+            }
+
+            let logoInfo = await caricaImmagineDataUrl(logoAttivoPath);
+            if (!logoInfo && logoAttivoPath !== LOGO_DEFAULT_PATH) {
+                logoInfo = await caricaImmagineDataUrl(LOGO_DEFAULT_PATH);
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: "pt", format: "a4" });
+            const margineSx = 45;
+            const margineSup = 45;
+            const margineInf = 785;
+            const larghezzaPagina = doc.internal.pageSize.getWidth();
+            let y = margineSup;
+
+            let testoX = margineSx;
+            let logoBottomY = margineSup;
+            if (logoInfo && logoInfo.dataUrl) {
+                const maxLogoH = 126;
+                const maxLogoW = 195;
+                let logoW = maxLogoH * logoInfo.ratio;
+                let logoH = maxLogoH;
+                if (logoW > maxLogoW) {
+                    logoW = maxLogoW;
+                    logoH = maxLogoW / logoInfo.ratio;
+                }
+                doc.addImage(logoInfo.dataUrl, "JPEG", margineSx, margineSup, logoW, logoH);
+                testoX = margineSx + logoW + 18;
+                logoBottomY = margineSup + logoH;
+            }
+
+            const larghezzaTestoHeader = (larghezzaPagina - 45) - testoX;
+            const larghezzaTestoBody = (larghezzaPagina - 45) - margineSx;
+
+            function assicuraSpazio(altezza) {
+                if (y + altezza > margineInf) {
+                    doc.addPage();
+                    y = margineSup;
+                }
+            }
+
+            function scriviRiga(testo, fontStyle = "normal", fontSize = 10, x = margineSx, w = larghezzaTestoBody, interlinea = 14) {
+                doc.setFont("helvetica", fontStyle);
+                doc.setFontSize(fontSize);
+                const righe = doc.splitTextToSize(testo, w);
+                assicuraSpazio(righe.length * interlinea + 4);
+                doc.text(righe, x, y);
+                y += righe.length * interlinea + 4;
+            }
+
+            let headerY = margineSup + 14;
+            const titoloPratica = (praticaAttiva.TITOLO_PRATICA || "").trim();
+            const sottotitolo = applicaEscapeTesto((praticaAttiva.SOTTOTITOLO_PRATICA || "").trim());
+            const nota = applicaEscapeTesto((praticaAttiva.NOTA_PRATICA || "").trim());
+
+            const titoloPraticaPdf = titoloPratica
+                ? `Pratica: ${titoloPratica}`
+                : "Pratica";
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(13.5);
+            doc.setTextColor(25, 25, 25);
+            const righeTitolo = doc.splitTextToSize(titoloPraticaPdf, larghezzaTestoHeader);
+            doc.text(righeTitolo, testoX, headerY);
+            headerY += righeTitolo.length * 16.5 + 3;
+
+            if (sottotitolo) {
+                doc.setFont("helvetica", "italic");
+                doc.setFontSize(9);
+                const righeSub = doc.splitTextToSize(sottotitolo, larghezzaTestoHeader);
+                doc.text(righeSub, testoX, headerY);
+                headerY += righeSub.length * 12 + 3;
+            }
+
+            const richiedente = inputRichiedente.value.trim().toUpperCase();
+            const telefono = inputTelefono.value.trim().toUpperCase();
+            const prenotazione = inputPrenotazione.value.trim().toUpperCase();
+
+            if (richiedente) {
+                let rigaRich = `Richiedente: ${richiedente}`;
+                if (telefono) rigaRich += ` | Tel: ${telefono}`;
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(10);
+                const righeRich = doc.splitTextToSize(rigaRich, larghezzaTestoHeader);
+                doc.text(righeRich, testoX, headerY);
+                headerY += righeRich.length * 13 + 3;
+            } else if (telefono) {
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(10);
+                const righeTel = doc.splitTextToSize(`Recapito telefonico: ${telefono}`, larghezzaTestoHeader);
+                doc.text(righeTel, testoX, headerY);
+                headerY += righeTel.length * 13 + 3;
+            }
+
+            if (prenotazione) {
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(10);
+                const righePren = doc.splitTextToSize(`Data e ora prenotazione: ${prenotazione}`, larghezzaTestoHeader);
+                doc.text(righePren, testoX, headerY);
+                headerY += righePren.length * 13 + 3;
+            }
+
+            y = Math.max(headerY, logoBottomY) + 10;
+            doc.setDrawColor(180, 180, 180);
+            doc.line(margineSx, y, margineSx + larghezzaTestoBody, y);
+            y += 18;
+
+            scriviRiga("Documenti richiesti:", "bold", 12, margineSx, larghezzaTestoBody, 16);
+
+            vociSelezionate.forEach(voce => {
+                scriviRiga(`• ${voce.desc}`, "normal", 10, margineSx + 10, larghezzaTestoBody - 10, 14);
+                voce.subs.forEach(sub => {
+                    scriviRiga(`- ${sub}`, "normal", 9.5, margineSx + 26, larghezzaTestoBody - 26, 13);
+                });
+                y += 4;
+            });
+
+            if (nota) {
+                y += 10;
+                scriviRiga("Nota:", "bold", 10.5, margineSx, larghezzaTestoBody, 14);
+                scriviRiga(nota, "normal", 9.5, margineSx, larghezzaTestoBody, 13);
+            }
+
+            const blobUrl = doc.output("bloburl");
+            window.open(blobUrl, "_blank");
+        }
+
+        /* EVENT LISTENERS */
+        selectTipoPratica.addEventListener("change", () => popolaPraticheFiltrate());
+
+        selectPratica.addEventListener("change", () => {
+            const codice = selectPratica.value;
+            const trovata = praticheList.find(
+                p => p.CODICE_PRATICA === codice && p.TIPO_PRATICA === selectTipoPratica.value
+            ) || null;
+            selezionaPraticaCorrente(trovata);
+        });
+
+        btnRicarica.addEventListener("click", () => {
+            caricaTuttiIDati({ mantieniSelezione: true, notificaRicarica: true });
+        });
+
+        btnPulisci.addEventListener("click", pulisciCampiRichiedente);
+        document.getElementById("btnSelezionaTutto").addEventListener("click", selezionaTutto);
+        document.getElementById("btnResetSelezione").addEventListener("click", resetSelezione);
+        document.getElementById("btnStampaPdf").addEventListener("click", generaPdfSchedaRichiedente);
+
+        /* AVVIO */
+        inizializzaLogo();
+        caricaTuttiIDati();
+    </script>
+
+</body>
+</html>
+```[cite: 1]

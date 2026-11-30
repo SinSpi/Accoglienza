@@ -1,0 +1,12 @@
+CODICE_PRATICA|DESCRIZIONE_DOCUMENTO|PATH_DOCUMENTO|TAPPO
+00010|Mandato di patrocinio firmato in originale dal richiedente|.\Documenti_Vari\MANDATO DI PATROCINIO INCA (CATEGORIE CGIL).pdf|[FINERIGA]
+00020|Mandato di patrocinio per pratiche in convenzione firmato in originale|.\Documenti_Vari\mandato di patrocinio in convenzione.pdf|[FINERIGA]
+00030|Mandato di patrocinio firmato in originale dal richiedente|.\Documenti_Vari\MANDATO DI PATROCINIO INCA (CATEGORIE CGIL).pdf|[FINERIGA]
+00040|Mandato di patrocinio firmato in originale dal richiedente|.\Documenti_Vari\MANDATO DI PATROCINIO INCA (CATEGORIE CGIL).pdf|[FINERIGA]
+00050|Dichiarazione di responsabilità - Firmata in originale dal richiedente|.\Documenti_Vari\InvCiv_dichiarazione responsabilità.pdf|[FINERIGA]
+00050|Mandato di patrocinio firmato in originale dal richiedente|.\Documenti_Vari\MANDATO DI PATROCINIO INCA (CATEGORIE CGIL).pdf|[FINERIGA]
+00050|Se richiesta la L.104/92: Mandato di patrocinio per pratiche in convenzione firmato in originale|.\Documenti_Vari\mandato di patrocinio in convenzione.pdf|[FINERIGA]
+00060|Mandato di patrocinio per pratiche in convenzione firmato in originale|.\Documenti_Vari\mandato di patrocinio in convenzione.pdf|[FINERIGA]
+00060|Delega alla riscossione ratei (Modello AP23)|.\Documenti_Vari\Ratei_AP23_deleghe alla riscossione.pdf|[FINERIGA]
+00070|Mandato di patrocinio per pratiche in convenzione firmato in originale|.\Documenti_Vari\mandato di patrocinio in convenzione.pdf|[FINERIGA]
+00080|Mandato di patrocinio firmato in originale dal richiedente|.\Documenti_Vari\MANDATO DI PATROCINIO INCA (CATEGORIE CGIL).pdf|[FINERIGA]
