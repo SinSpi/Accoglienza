@@ -366,6 +366,7 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
+            transition: border-color 0.2s ease;
         }
 
         .modulo-card.obbligatorio {
@@ -374,6 +375,21 @@
 
         .modulo-card.facoltativo {
             background-color: #e3f2fd;
+        }
+
+        @keyframes lampeggioSfondoSezione {
+            0%, 100% {
+                background-color: #ffcdd2;
+                border-color: #d32f2f;
+            }
+            50% {
+                background-color: #fff9c4;
+                border-color: #d32f2f;
+            }
+        }
+
+        .modulo-card.card-lampeggio {
+            animation: lampeggioSfondoSezione 0.8s ease-in-out infinite;
         }
 
         .modulo-header {
@@ -389,13 +405,6 @@
             gap: 6px;
             margin-left: auto;
             flex-shrink: 0;
-        }
-
-        .pallino-lampeggio {
-            font-size: 14px;
-            line-height: 1;
-            min-width: 18px;
-            text-align: center;
         }
 
         .badge {
@@ -707,7 +716,6 @@
         let moduliList = [];
         let allegatiList = [];
         let logoAttivoPath = LOGO_DEFAULT_PATH;
-        const flashTimers = new Map();
 
         // Riferimenti DOM Header e Avvisi
         const logoSpiImg = document.getElementById("logoSpi");
@@ -1026,6 +1034,7 @@
                         obbligatorio,
                         rientro,
                         subModuli: subList,
+                        cardEl: null,
                         checkbox: null,
                         subCheckboxes: []
                     };
@@ -1048,31 +1057,22 @@
             renderAllegati();
         }
 
-        function fermaLampeggio(modId) {
-            if (flashTimers.has(modId)) {
-                clearInterval(flashTimers.get(modId));
-                flashTimers.delete(modId);
+        function fermaLampeggio(mod) {
+            if (mod && mod.cardEl) {
+                mod.cardEl.classList.remove("card-lampeggio");
             }
-            const lbl = document.getElementById(`pallino_${modId}`);
-            if (lbl) lbl.textContent = "";
         }
 
         function fermaTuttiLampeggi() {
-            Array.from(flashTimers.keys()).forEach(id => fermaLampeggio(id));
+            moduliList.forEach(mod => fermaLampeggio(mod));
         }
 
-        function avviaLampeggio(modId) {
-            fermaLampeggio(modId);
-            const lbl = document.getElementById(`pallino_${modId}`);
-            if (!lbl) return;
-
-            let on = true;
-            lbl.textContent = "🔴";
-            const timer = setInterval(() => {
-                on = !on;
-                lbl.textContent = on ? "🔴" : "⚪";
-            }, 400);
-            flashTimers.set(modId, timer);
+        function avviaLampeggio(mod) {
+            if (mod && mod.cardEl) {
+                mod.cardEl.classList.remove("card-lampeggio");
+                void mod.cardEl.offsetWidth; // riavvia l'animazione in modo sincronizzato
+                mod.cardEl.classList.add("card-lampeggio");
+            }
         }
 
         function renderAllegati() {
@@ -1106,7 +1106,6 @@
         }
 
         function renderModuli() {
-            fermaTuttiLampeggi();
             areaDocumenti.innerHTML = "";
 
             if (!moduliList.length) {
@@ -1121,6 +1120,7 @@
 
                 const card = document.createElement("div");
                 card.className = `modulo-card ${isObbligatorio ? "obbligatorio" : "facoltativo"}`;
+                mod.cardEl = card;
 
                 const header = document.createElement("div");
                 header.className = "modulo-header";
@@ -1128,15 +1128,10 @@
                 const statoBox = document.createElement("div");
                 statoBox.className = "modulo-stato";
 
-                const pallino = document.createElement("span");
-                pallino.id = `pallino_${modId}`;
-                pallino.className = "pallino-lampeggio";
-
                 const badge = document.createElement("span");
                 badge.className = `badge ${isObbligatorio ? "obbligatorio" : "facoltativo"}`;
                 badge.textContent = isObbligatorio ? "OBBLIGATORIO" : "FACOLTATIVO";
 
-                statoBox.appendChild(pallino);
                 statoBox.appendChild(badge);
                 header.appendChild(statoBox);
                 card.appendChild(header);
@@ -1180,7 +1175,7 @@
                         subCb.checked = false;
                         subCb.addEventListener("change", () => {
                             const almenoUno = mod.subCheckboxes.some(item => item.checkbox.checked);
-                            if (almenoUno) fermaLampeggio(modId);
+                            if (almenoUno) fermaLampeggio(mod);
                         });
 
                         const subTxt = document.createElement("span");
@@ -1294,7 +1289,7 @@
                         item.checkbox.checked = true;
                     });
                     if (mod.subCheckboxes.length > 0) {
-                        fermaLampeggio(mod.id);
+                        fermaLampeggio(mod);
                     }
                 }
             });
@@ -1302,6 +1297,7 @@
 
         function resetSelezione() {
             nascondiAvvisi();
+            fermaTuttiLampeggi();
             moduliList.forEach(mod => {
                 const isObbligatorio = mod.obbligatorio === "S";
                 if ((mod.tipoFam === "SI" || mod.tipoFam === "MT") && mod.checkbox) {
@@ -1310,7 +1306,6 @@
                     mod.subCheckboxes.forEach(item => {
                         item.checkbox.checked = false;
                     });
-                    fermaLampeggio(mod.id);
                 }
             });
         }
@@ -1334,14 +1329,14 @@
                     const almenoUno = mod.subCheckboxes.some(item => item.checkbox.checked);
                     if (!almenoUno) {
                         errori++;
-                        avviaLampeggio(mod.id);
+                        avviaLampeggio(mod);
                     }
                 }
             });
 
             if (errori > 0) {
                 mostraErrore(
-                    "Per i moduli di tipo Multiplo Parziale obbligatori evidenziati con il pallino lampeggiante è necessario selezionare almeno un sub-modulo."
+                    "Per i moduli di tipo Multiplo Parziale obbligatori evidenziati con lo sfondo lampeggiante è necessario selezionare almeno un sub-modulo."
                 );
                 return false;
             }
