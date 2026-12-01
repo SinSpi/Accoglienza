@@ -166,12 +166,11 @@
         }
 
         input[type="text"],
-        input[type="tel"] {
+        input[type="tel"],
+        textarea {
             width: 100%;
-            min-height: 36px;
-            height: 38px;
-            padding: 4px 8px;
-            font-size: 16px;
+            padding: 6px 8px;
+            font-size: 15.5px;
             color: #111111;
             background-color: #ffffff;
             border-top: 1px solid #8e8e8e;
@@ -181,13 +180,29 @@
             outline: none;
         }
 
+        input[type="text"],
+        input[type="tel"] {
+            min-height: 36px;
+            height: 38px;
+            padding: 4px 8px;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 68px;
+            resize: vertical;
+            line-height: 1.35;
+        }
+
         input[type="text"].uppercase-input,
-        input[type="tel"].uppercase-input {
+        input[type="tel"].uppercase-input,
+        textarea.uppercase-input {
             text-transform: uppercase;
         }
 
         input[type="text"]:focus,
-        input[type="tel"]:focus {
+        input[type="tel"]:focus,
+        textarea:focus {
             border: 1px solid #0078d7;
         }
 
@@ -432,6 +447,13 @@
             white-space: pre-line;
         }
 
+        /* CAMPO ULTERIORI NOTE PRIMA DI SCHEDA RICHIEDENTE */
+        .ulteriori-note-box {
+            padding: 4px clamp(14px, 2.2vw, 24px) 10px clamp(14px, 2.2vw, 24px);
+            display: flex;
+            flex-direction: column;
+        }
+
         /* BARRA AZIONE SCHEDA RICHIEDENTE IN FONDO PRIMA DEGLI ALLEGATI */
         .scheda-action-bar {
             padding: 4px clamp(14px, 2.2vw, 24px) 14px clamp(14px, 2.2vw, 24px);
@@ -535,6 +557,10 @@
 
             .toolbar-moduli {
                 padding: 10px 12px;
+            }
+
+            .ulteriori-note-box {
+                padding: 4px 12px 10px 12px;
             }
 
             .scheda-action-bar {
@@ -642,6 +668,11 @@
                     Caricamento moduli e documenti...
                 </div>
 
+                <div class="ulteriori-note-box">
+                    <label for="ulterioriNote">Ulteriori note:</label>
+                    <textarea id="ulterioriNote" name="ulterioriNote" rows="3" autocomplete="off"></textarea>
+                </div>
+
                 <div class="scheda-action-bar">
                     <button type="button" id="btnStampaPdf" class="btn-3d btn-blu">🖨️ Scheda Richiedente</button>
                 </div>
@@ -701,6 +732,7 @@
 
         // Riferimenti DOM Colonna Destra
         const areaDocumenti = document.getElementById("areaDocumenti");
+        const textareaUlterioriNote = document.getElementById("ulterioriNote");
         const allegatiBox = document.getElementById("allegatiBox");
         const listaAllegati = document.getElementById("listaAllegati");
 
@@ -1287,6 +1319,7 @@
             inputRichiedente.value = "";
             inputTelefono.value = "";
             inputPrenotazione.value = "";
+            textareaUlterioriNote.value = "";
             resetSelezione();
             inputRichiedente.focus();
         }
@@ -1427,6 +1460,7 @@
             const titoloPratica = (praticaAttiva.TITOLO_PRATICA || "").trim();
             const sottotitolo = applicaEscapeTesto((praticaAttiva.SOTTOTITOLO_PRATICA || "").trim());
             const nota = applicaEscapeTesto((praticaAttiva.NOTA_PRATICA || "").trim());
+            const ulterioriNote = textareaUlterioriNote.value.trim();
 
             const titoloPraticaPdf = titoloPratica
                 ? `Pratica: ${titoloPratica}`
@@ -1489,6 +1523,12 @@
                 });
                 y += 4;
             });
+
+            if (ulterioriNote) {
+                y += 10;
+                scriviRiga("Ulteriori note:", "bold", 10.5, margineSx, larghezzaTestoBody, 14);
+                scriviRiga(ulterioriNote, "normal", 9.5, margineSx, larghezzaTestoBody, 13);
+            }
 
             if (nota) {
                 y += 10;
