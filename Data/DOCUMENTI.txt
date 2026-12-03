@@ -10,3 +10,7 @@ CODICE_PRATICA|DESCRIZIONE_DOCUMENTO|PATH_DOCUMENTO|TAPPO
 00060|Delega alla riscossione ratei (Modello AP23)|.\Documenti_Vari\Ratei_AP23_deleghe alla riscossione.pdf|[FINERIGA]
 00070|Mandato di patrocinio per pratiche in convenzione firmato in originale|.\Documenti_Vari\mandato di patrocinio in convenzione.pdf|[FINERIGA]
 00080|Mandato di patrocinio firmato in originale dal richiedente|.\Documenti_Vari\MANDATO DI PATROCINIO INCA (CATEGORIE CGIL).pdf|[FINERIGA]
+00110|Modulo A (Con consenso dati personali firmato dal richiedente e dal parente che presenta l'istanza)|.\Documenti_Vari\UVG_Modulo_A.pdf|[FINERIGA]
+00110|Modulo B (Scheda Informativa Sanitaria)|.\Documenti_Vari\UVG_Modulo_B.pdf|[FINERIGA]
+00110|Consenso trattamento dati|.\Documenti_Vari\UVG_consenso trattamento dati.pdf|[FINERIGA]
+00110|Informativa trattamento dati|.\Documenti_Vari\UVG_informativa.pdf|[FINERIGA]
