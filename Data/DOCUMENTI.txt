@@ -14,3 +14,6 @@ CODICE_PRATICA|DESCRIZIONE_DOCUMENTO|PATH_DOCUMENTO|TAPPO
 00110|Modulo B (Scheda Informativa Sanitaria)|.\Documenti_Vari\UVG_Modulo_B.pdf|[FINERIGA]
 00110|Consenso trattamento dati|.\Documenti_Vari\UVG_consenso trattamento dati.pdf|[FINERIGA]
 00110|Informativa trattamento dati|.\Documenti_Vari\UVG_informativa.pdf|[FINERIGA]
+00090|Mandato di patrocinio firmato in originale dal richiedente|.\Documenti_Vari\MANDATO DI PATROCINIO INCA (CATEGORIE CGIL).pdf|[FINERIGA]
+00110|Mandato di patrocinio firmato in originale dal richiedente|.\Documenti_Vari\MANDATO DI PATROCINIO INCA (CATEGORIE CGIL).pdf|[FINERIGA]
+00100|Mandato di patrocinio firmato in originale dal richiedente|.\Documenti_Vari\MANDATO DI PATROCINIO INCA (CATEGORIE CGIL).pdf|[FINERIGA]
